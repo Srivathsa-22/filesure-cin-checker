@@ -42,9 +42,14 @@ function App() {
   return (
     <>
       <header className="site-header">
-        <div className="container">
-          <h1>FileSure – CIN &amp; LLPIN Checker</h1>
-          <p>Bulk format check for Indian company and LLP identifiers</p>
+        <div className="container header-inner">
+          <span className="brand-mark" aria-hidden="true">
+            FS
+          </span>
+          <div>
+            <h1>FileSure – CIN &amp; LLPIN Checker</h1>
+            <p>Bulk format check for Indian company and LLP identifiers</p>
+          </div>
         </div>
       </header>
 

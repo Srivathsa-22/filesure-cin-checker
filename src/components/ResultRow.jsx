@@ -30,8 +30,8 @@ function ResultRow({ result }) {
         <TypedInput input={input} normalised={normalised} />
       </td>
       <td role="cell" data-label="Type">
-        {type === 'UNKNOWN' ? 'Unknown' : type}
-        <span className="muted block">Entity: {entityType}</span>
+        <span className="entity">{entityType}</span>
+        {type !== 'UNKNOWN' && <span className="muted block">{type}</span>}
       </td>
       <td role="cell" data-label="Status">
         <StatusBadge status={status} />

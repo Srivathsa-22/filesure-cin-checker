@@ -39,7 +39,7 @@ function IdentifierForm({ text, onChange, onValidate, onLoadSample, onClear }) {
         <button type="button" className="button" onClick={onLoadSample}>
           Load sample input
         </button>
-        <button type="button" className="button" onClick={onClear}>
+        <button type="button" className="button ghost" onClick={onClear}>
           Clear
         </button>
       </div>
