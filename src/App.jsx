@@ -1,120 +1,92 @@
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import IdentifierForm from './components/IdentifierForm.jsx'
+import ResultsTable from './components/ResultsTable.jsx'
+import Summary from './components/Summary.jsx'
+import { SAMPLE_INPUT } from './data/sampleInput.js'
+import { processBatch } from './lib/processBatch.js'
 import './App.css'
 
+// The one sentence read out by screen readers after each check.
+function announcement(batch) {
+  if (!batch) return ''
+  if (batch.status !== 'ok') return batch.message
+  const { total, valid, warning, invalid } = batch.counts
+  return `Lines checked: ${total}. Valid: ${valid}. Warning: ${warning}. Invalid: ${invalid}.`
+}
+
 function App() {
-  const [count, setCount] = useState(0)
+  const [text, setText] = useState('')
+  const [batch, setBatch] = useState(null)
+  // The text that produced the results, to spot later edits.
+  const [checkedText, setCheckedText] = useState('')
+
+  function validate() {
+    setBatch(processBatch(text, { currentYear: new Date().getFullYear() }))
+    setCheckedText(text)
+  }
+
+  function loadSample() {
+    const wouldOverwrite = text.trim() !== '' && text !== SAMPLE_INPUT
+    if (wouldOverwrite && !window.confirm('Replace your input with the sample?')) return
+    setText(SAMPLE_INPUT)
+    setBatch(null)
+  }
+
+  function clear() {
+    setText('')
+    setBatch(null)
+  }
+
+  const isStale = batch !== null && text !== checkedText
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+      <header className="site-header">
+        <div className="container">
+          <h1>FileSure – CIN &amp; LLPIN Checker</h1>
+          <p>Bulk format check for Indian company and LLP identifiers</p>
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+      </header>
 
-      <div className="ticks"></div>
+      <main className="container">
+        <p className="disclaimer">
+          <strong>
+            Format validation only. This tool does not verify company existence or current
+            registration status against MCA records.
+          </strong>
+        </p>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        <IdentifierForm
+          text={text}
+          onChange={setText}
+          onValidate={validate}
+          onLoadSample={loadSample}
+          onClear={clear}
+        />
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+        <p className="visually-hidden" role="status">
+          {announcement(batch)}
+        </p>
+
+        {batch && (
+          <section className="results" aria-labelledby="results-heading">
+            <h2 id="results-heading">Results</h2>
+            {isStale && (
+              <p className="notice">
+                The input has changed. Select Validate to update these results.
+              </p>
+            )}
+            {batch.status === 'ok' ? (
+              <>
+                <Summary counts={batch.counts} />
+                <ResultsTable results={batch.results} />
+              </>
+            ) : (
+              <p className="notice">{batch.message}</p>
+            )}
+          </section>
+        )}
+      </main>
     </>
   )
 }
